@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highland Botanicals &mdash; API Access</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#2E3D28;
+    --pine-deep:#212D1D;
+    --sage:#7C9473;
+    --sage-light:#A9B79A;
+    --paper:#F1EEE1;
+    --paper-dim:#E7E2D0;
+    --ochre:#B8863B;
+    --ink:#26291F;
+    --muted:#6E6C5D;
+    --cream:#FBFAF4;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  .display{ font-family:'Fraunces', serif; }
+
+  a{ color:inherit; }
+
+  /* ---------- layout helpers ---------- */
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+  section{ position:relative; }
+
+  /* ---------- top mark ---------- */
+  .mark{
+    position:fixed;
+    top:28px;
+    left:32px;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--cream);
+    mix-blend-mode:difference;
+  }
+  .mark svg{ width:18px; height:18px; flex:none; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;
+    background:var(--pine);
+    color:var(--cream);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    top:-18%; right:-12%;
+    width:60%; aspect-ratio:1;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, rgba(124,148,115,.35), rgba(124,148,115,0) 70%);
+    pointer-events:none;
+  }
+  .hero-inner{
+    position:relative;
+    padding-top:120px;
+    padding-bottom:90px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    color:var(--sage-light);
+    text-transform:uppercase;
+    margin-bottom:26px;
+  }
+  .eyebrow::before{ content:"— "; color:var(--ochre); }
+  h1.headline{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-optical-sizing:auto;
+    font-size:clamp(42px, 6.6vw, 78px);
+    line-height:1.03;
+    letter-spacing:-.01em;
+    max-width:11ch;
+  }
+  .headline em{ font-style:italic; color:var(--sage-light); font-weight:400; }
+  .hero-sub{
+    margin-top:28px;
+    max-width:46ch;
+    font-size:18px;
+    line-height:1.55;
+    color:var(--sage-light);
+  }
+  .hero-foot{
+    position:absolute;
+    bottom:48px;
+    left:32px;
+    right:32px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    color:var(--sage);
+    text-transform:uppercase;
+  }
+  .scroll-cue{ display:flex; align-items:center; gap:8px; }
+  .scroll-cue span{ display:block; width:22px; height:1px; background:var(--sage); }
+
+  /* ---------- SECTION LABEL ---------- */
+  .sec-label{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    margin-bottom:20px;
+  }
+  .sec-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ochre);
+    letter-spacing:.05em;
+  }
+  .sec-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  /* ---------- STATEMENT (read-only) ---------- */
+  .statement{
+    padding:130px 0;
+    background:var(--paper);
+  }
+  .statement blockquote{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(30px, 4.6vw, 50px);
+    line-height:1.22;
+    letter-spacing:-.01em;
+    color:var(--pine);
+  }
+  .statement blockquote .accent{ color:var(--ochre); font-style:italic; font-weight:400; }
+  .statement p.support{
+    margin-top:30px;
+    max-width:56ch;
+    font-size:16px;
+    line-height:1.6;
+    color:var(--muted);
+  }
+
+  .ledger-rule{
+    border:none;
+    border-top:1px solid rgba(38,41,31,.14);
+    margin:0;
+  }
+
+  /* ---------- WHAT IT ISN'T (mono ledger list) ---------- */
+  .checks{
+    background:var(--paper);
+    padding-bottom:130px;
+  }
+  .check-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:1px;
+    background:rgba(38,41,31,.14);
+    border:1px solid rgba(38,41,31,.14);
+    margin-top:8px;
+  }
+  .check-item{
+    background:var(--cream);
+    padding:26px 28px;
+    display:flex;
+    gap:16px;
+    align-items:flex-start;
+  }
+  .check-item .glyph{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:15px;
+    color:var(--sage);
+    line-height:1.5;
+    flex:none;
+    margin-top:1px;
+  }
+  .check-item p{
+    font-size:15px;
+    line-height:1.5;
+    color:var(--ink);
+  }
+  .check-item.yes .glyph{ color:var(--ochre); }
+
+  /* ---------- TOOLS ---------- */
+  .tools{
+    background:var(--pine);
+    color:var(--cream);
+    padding:130px 0;
+  }
+  .tools .sec-tag{ color:var(--sage-light); }
+  .tools h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(30px,4vw,42px);
+    max-width:14ch;
+    line-height:1.15;
+    margin-bottom:70px;
+  }
+  .tool-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:2px;
+    background:rgba(251,250,244,.14);
+  }
+  .tool{
+    background:var(--pine-deep);
+    padding:40px 36px 44px;
+  }
+  .tool .tnum{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ochre);
+    letter-spacing:.1em;
+  }
+  .tool h3{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:26px;
+    margin-top:18px;
+    margin-bottom:14px;
+  }
+  .tool p{
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--sage-light);
+    max-width:34ch;
+  }
+  .tool .badge{
+    display:inline-block;
+    margin-top:22px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--ochre);
+    border:1px solid rgba(184,134,59,.5);
+    padding:6px 12px;
+    border-radius:999px;
+  }
+
+  /* ---------- WHY IT HELPS ---------- */
+  .why{
+    background:var(--paper);
+    padding:130px 0;
+  }
+  .why-list{
+    margin-top:50px;
+    display:flex;
+    flex-direction:column;
+  }
+  .why-row{
+    display:grid;
+    grid-template-columns:80px 1fr;
+    gap:24px;
+    padding:28px 0;
+    border-top:1px solid rgba(38,41,31,.14);
+  }
+  .why-row:last-child{ border-bottom:1px solid rgba(38,41,31,.14); }
+  .why-row .wnum{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--sage);
+  }
+  .why-row h4{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:20px;
+    color:var(--pine);
+    margin-bottom:6px;
+  }
+  .why-row p{
+    font-size:14.5px;
+    line-height:1.55;
+    color:var(--muted);
+    max-width:56ch;
+  }
+
+  /* ---------- CLOSING ---------- */
+  .closing{
+    background:var(--pine);
+    color:var(--cream);
+    min-height:72vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .closing::after{
+    content:"";
+    position:absolute;
+    bottom:-20%; left:-10%;
+    width:55%; aspect-ratio:1;
+    border-radius:50%;
+    background:radial-gradient(circle at 60% 60%, rgba(184,134,59,.18), rgba(184,134,59,0) 70%);
+    pointer-events:none;
+  }
+  .closing .eyebrow{ justify-content:center; }
+  .closing .eyebrow::before{ content:""; }
+  .closing h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(34px,5vw,54px);
+    max-width:14ch;
+  }
+  .closing p{
+    margin-top:22px;
+    max-width:44ch;
+    font-size:16px;
+    line-height:1.6;
+    color:var(--sage-light);
+  }
+  .closing .foot-mark{
+    margin-top:60px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    color:var(--sage);
+    text-transform:uppercase;
+  }
+
+  @media (max-width:720px){
+    .wrap{ padding:0 22px; }
+    .check-grid{ grid-template-columns:1fr; }
+    .tool-grid{ grid-template-columns:1fr; }
+    .why-row{ grid-template-columns:1fr; gap:6px; }
+    .mark{ top:20px; left:22px; }
+    .hero-foot{ left:22px; right:22px; flex-direction:column; align-items:flex-start; gap:10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="mark">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 20C4 12 9 5 20 4C19 15 12 20 4 20Z" fill="currentColor"/>
+    </svg>
+    HIGHLAND BOTANICALS
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="eyebrow">Treez API &middot; For owner review</div>
+      <h1 class="headline">Read-only access, <em>day-to-day help.</em></h1>
+      <p class="hero-sub">A short look at the access I'm asking Treez for, what it lets our own tools do, and why it changes nothing about how we run the register.</p>
+    </div>
+    <div class="hero-foot">
+      <span>Highland Botanicals &middot; Piermont, NY</span>
+      <div class="scroll-cue"><span></span>Scroll</div>
+    </div>
+  </section>
+
+  <!-- STATEMENT: read only -->
+  <section class="statement">
+    <div class="wrap">
+      <div class="sec-label">
+        <span class="sec-num">01</span>
+        <span class="sec-tag">The short version</span>
+      </div>
+      <blockquote>These tools can only <span class="accent">look</span> at our numbers. They can't change or delete a single thing in Treez.</blockquote>
+      <p class="support">That's the whole idea behind &ldquo;read-only.&rdquo; Our software gets to check inventory, prices, and product info the same way a person would look at a screen, but it has no ability to edit, remove, or check anyone out. Nothing about the register or how customers pay changes.</p>
+    </div>
+  </section>
+
+  <hr class="ledger-rule">
+
+  <!-- CHECKS grid -->
+  <section class="checks">
+    <div class="wrap" style="padding-top:70px;">
+      <div class="sec-label">
+        <span class="sec-num">02</span>
+        <span class="sec-tag">What this is, plainly</span>
+      </div>
+      <div class="check-grid">
+        <div class="check-item yes">
+          <span class="glyph">✓</span>
+          <p>Lets our tools read inventory and pricing automatically</p>
+        </div>
+        <div class="check-item yes">
+          <span class="glyph">✓</span>
+          <p>Scoped to Highland Botanicals only, nothing else</p>
+        </div>
+        <div class="check-item">
+          <span class="glyph">✕</span>
+          <p>Cannot edit, add, or delete anything in Treez</p>
+        </div>
+        <div class="check-item">
+          <span class="glyph">✕</span>
+          <p>Never touches checkout, payment, or customer data</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="tools" id="tools">
+    <div class="wrap">
+      <div class="sec-label">
+        <span class="sec-num">03</span>
+        <span class="sec-tag">What it powers</span>
+      </div>
+      <h2>Two tools that help us day to day, once this is turned on.</h2>
+      <div class="tool-grid">
+        <div class="tool">
+          <div class="tnum">Tool A</div>
+          <h3>Restock reports</h3>
+          <p>Set it and forget it. Inventory pulls itself automatically, every day, at the same times, no one has to trigger it. No more posting in Discord when it's done, no more fighting with Google Docs to get a report to cooperate.</p>
+          <span class="badge">Read-only</span>
+        </div>
+        <div class="tool">
+          <div class="tnum">Tool B</div>
+          <h3>Customer menu app</h3>
+          <p>Our menu app shows real prices and what's actually in stock today, instead of a sample menu that doesn't match the shelf.</p>
+          <span class="badge">Read-only</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY IT HELPS -->
+  <section class="why">
+    <div class="wrap">
+      <div class="sec-label">
+        <span class="sec-num">04</span>
+        <span class="sec-tag">Why it's worth doing</span>
+      </div>
+      <div class="why-list">
+        <div class="why-row">
+          <span class="wnum">A</span>
+          <div>
+            <h4>Set it and forget it</h4>
+            <p>Runs on its own schedule every day. No one has to remember to pull numbers, post in Discord, or wrestle a Google Doc into behaving.</p>
+          </div>
+        </div>
+        <div class="why-row">
+          <span class="wnum">B</span>
+          <div>
+            <h4>Fewer mistakes</h4>
+            <p>Automatic pulls cut out the typos and missed counts that creep into manual reports.</p>
+          </div>
+        </div>
+        <div class="why-row">
+          <span class="wnum">C</span>
+          <div>
+            <h4>A better customer experience</h4>
+            <p>Shoppers browsing the app see what's really on the shelf, not a guess.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="closing">
+    <div class="wrap">
+      <div class="eyebrow">Next step</div>
+      <h2>If this sounds good, I'll send the request to Treez.</h2>
+      <p>Happy to walk through any part of this in more detail before we move forward.</p>
+      <div class="foot-mark">Highland Botanicals &middot; Prepared by Steve</div>
+    </div>
+  </section>
+
+</body>
+</html>
